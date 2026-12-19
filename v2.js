@@ -1,8 +1,8 @@
 'use strict';
 const effects=[
- 'Apagado|Fijo|Pulsación|Apagar al pulsar|Destellos|Caída|Multicolor|Respiración|Espectro|Expansión|Desplazamiento|Onda|Rotación|Explosión|Lanzamiento|Ondas|Flujo|Pulso|Diagonal|Vaivén',
- 'Off|Static|Key press|Fade on press|Glitter|Falling|Colorful|Breathing|Spectrum|Outward|Scrolling|Rolling|Rotating|Explosion|Launch|Ripples|Flow|Pulse|Tilt|Shuttle',
- 'Éteint|Fixe|Appui|Extinction à la frappe|Scintillement|Chute|Multicolore|Respiration|Spectre|Expansion|Défilement|Vague|Rotation|Explosion|Lancement|Ondulations|Flux|Pulsation|Diagonale|Va-et-vient'
+ 'Apagado|Fijo|Pulsación|Apagar al pulsar|Destellos|Caída|Multicolor|Respiración|Espectro|Expansión|Desplazamiento|Onda|Rotación|Explosión|Lanzamiento|Ondas|Flujo|Pulso|Diagonal|Vaivén|Modo 20 (0x14)',
+ 'Off|Static|Key press|Fade on press|Glitter|Falling|Colorful|Breathing|Spectrum|Outward|Scrolling|Rolling|Rotating|Explosion|Launch|Ripples|Flow|Pulse|Tilt|Shuttle|Mode 20 (0x14)',
+ 'Éteint|Fixe|Appui|Extinction à la frappe|Scintillement|Chute|Multicolore|Respiration|Spectre|Expansion|Défilement|Vague|Rotation|Explosion|Lancement|Ondulations|Flux|Pulsation|Diagonale|Va-et-vient|Mode 20 (0x14)'
 ];
 const labels=['Esc',...Array.from({length:12},(_,i)=>'F'+(i+1)),'Delete','`',...'1234567890-=','Backspace','Tab',...'QWERTYUIOP[]\\','Caps Lock',...'ASDFGHJKL;',"'","Enter","L Shift",...'ZXCVBNM,./','R Shift','L Ctrl','Win / ⌘','L Alt','Space','R Alt','Fn','R Ctrl','Home','PgUp','PgDn','↑','←','↓','→'];
 const usages=[41,...Array.from({length:12},(_,i)=>58+i),76,53,...Array.from({length:10},(_,i)=>30+i),45,46,42,43,
@@ -38,7 +38,7 @@ function refreshEditors(){
  const old=$('effect').selectedIndex;
  $('effect').replaceChildren(...effects[languages.indexOf(language)].split('|').map((n,i)=>new Option(n,i)));
  $('effect').add(new Option(t('Personalizado por tecla'),128));
- $('effect').selectedIndex=old<0||old>20?1:old;
+ $('effect').selectedIndex=old<0||old>21?1:old;
  $('play').textContent=t(playing?'Pausa':'Reproducir');
  paintMap();
 }

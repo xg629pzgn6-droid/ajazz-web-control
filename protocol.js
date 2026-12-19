@@ -57,7 +57,11 @@ const AK = (()=>{
    for(let i=0;i<data.length;i+=56)await exchange(frame(cmd,i,data),600);
    const stored=await read(cmd-16);
    if(cmd===35)onReadback?.(stored);
-   if(!equal(stored,data))throw Error('La lectura no coincide. Comprueba el dispositivo.');
+   // FF68 may zero driverSetting and the SET check bytes on GET.
+   const matches=cmd===35
+    ? data.every((v,i)=>stored[i]===v||([4,14,15].includes(i)&&stored[i]===0))
+    : equal(stored,data);
+   if(!matches)throw Error('La lectura no coincide. Comprueba el dispositivo.');
    return stored;
   }
   return {exchange,read,write};
@@ -74,7 +78,7 @@ const AK = (()=>{
    if(!/^#[\da-f]{6}$/i.test(s))throw Error('Datos inválidos');
    return s.slice(1).match(/../g).map(x=>parseInt(x,16));
   };
-  if([mode,brightness,speed,direction].some((n,i)=>!Number.isInteger(n)||n<0||(n>[19,5,5,3][i]&&!(i===0&&n===0x80))))throw Error('Datos inválidos');
+  if([mode,brightness,speed,direction].some((n,i)=>!Number.isInteger(n)||n<0||(n>[20,5,5,3][i]&&!(i===0&&n===0x80))))throw Error('Datos inválidos');
   return Uint8Array.of(mode,...parse(color),255,...parse(secondary),+!!rainbow,brightness,speed,direction,0,0,170,85);
  }
  function slot(factory,usage){

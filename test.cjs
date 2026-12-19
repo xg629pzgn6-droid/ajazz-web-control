@@ -141,3 +141,19 @@ test('RGB: modo personalizado y parámetros de lectura fuera de escala',()=>{
  assert.throws(()=>ak.rgb({...ak.decodeRgb(Uint8Array.from({length:16},()=>1)),mode:81}));
  for(const b of [new Uint8Array(16),new Uint8Array(16).fill(255),raw.slice(1)])assert.throws(()=>ak.decodeRgb(b));
 });
+test('AK820 USB: lectura 0x14, verificación sin marcadores SET y rechazo de brillo incorrecto',async()=>{
+ const {io,memory,d}=virtual();
+ const raw=Uint8Array.of(0x14,0,0,0,0,0,0,0,0,5,2,0,0,0,0,0);
+ memory[19].set(raw);
+ const cfg=ak.decodeRgb(await io.read(19));
+ assert.deepEqual([cfg.mode,cfg.brightness,cfg.speed,cfg.direction],[20,5,2,0]);
+ const send=d.sendReport.bind(d);
+ d.sendReport=async(id,b)=>{
+  await send(id,b);
+  if(b[1]===35)for(const i of [4,14,15])memory[19][i]=0;
+ };
+ assert.deepEqual(await io.write(35,ak.rgb(cfg),raw),raw);
+ d.sendReport=async(id,b)=>{await send(id,b);if(b[1]===35)memory[19][9]=1};
+ await assert.rejects(io.write(35,ak.rgb(cfg),raw),/no coincide/);
+ assert.throws(()=>ak.rgb({...cfg,mode:21}));
+});
