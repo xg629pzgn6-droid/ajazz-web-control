@@ -73,11 +73,12 @@ function prepareLanguage(){
   fields.push(()=>element.setAttribute('aria-label',t(key)));
  }
  function apply(){
-  language=resolveLanguage(selector.value,navigator.languages?.length?navigator.languages:[navigator.language]);
+  const prefs=navigator.languages?.length?navigator.languages:[navigator.language];
+  language=resolveLanguage(selector.value,prefs);
   document.documentElement.lang=language;
   fields.forEach(update=>update());
   selector.title=t('Idioma')+' · '+language.toUpperCase();
-  selector.options[0].textContent=t('Automático')+' · '+language.toUpperCase();
+  selector.options[0].textContent=t('Automático')+' · '+resolveLanguage('auto',prefs).toUpperCase();
  }
  try{const saved=localStorage.getItem('ak820.language');if(languages.includes(saved))selector.value=saved}catch{}
  apply();
