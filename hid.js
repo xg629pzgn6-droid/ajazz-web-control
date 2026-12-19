@@ -13,9 +13,9 @@ function packet(date) {
   return b;
 }
 function hex(bytes){return Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()}
-async function sync(d,log,signal) {
+async function sync(d,log,signal,date=new Date()) {
   if(!compatible(d)||!d.opened||signal.aborted) throw Error('Comprueba la conexión USB.');
-  const bytes=packet(new Date());
+  const bytes=packet(date);
   let handler,timer,abort;
   const reply=new Promise((resolve,reject)=>{
     handler=e=>{

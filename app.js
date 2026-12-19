@@ -4,10 +4,12 @@ prepareLanguage();
 drawKeyboard($('board'));
 function tick(){
  const now=new Date(),time=now.toTimeString().slice(0,8);
- $('hm').textContent=time.slice(0,5);$('ss').textContent=time.slice(5);
- $('lcd').textContent=time;
- $('lcdDate').textContent=now.toLocaleDateString(language,{day:'2-digit',month:'2-digit'});
- $('date').textContent=now.toLocaleDateString(language,{dateStyle:'full'});
+ const shown=$('manual').checked&&$('customTime').value?new Date($('customTime').value):now;
+ const clock=shown.toTimeString().slice(0,8);
+ $('hm').textContent=clock.slice(0,5);$('ss').textContent=clock.slice(5);
+ $('lcd').textContent=clock;
+ $('lcdDate').textContent=shown.toLocaleDateString(language,{day:'2-digit',month:'2-digit'});
+ $('date').textContent=shown.toLocaleDateString(language,{dateStyle:'full'});
  $('zone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 tick();setInterval(tick,1000);
@@ -38,6 +40,7 @@ function render(){
  $('status').classList.toggle('on',!!device);
  $('product').textContent=device?.productName||t('Sin conectar');
  $('sync').disabled=!device||busy;
+ renderEditors();
 }
 async function run(action){
  if(busy)return;
@@ -45,8 +48,8 @@ async function run(action){
  try{await action()}catch(e){notice(e.name==='NotAllowedError'?'Acceso denegado. Revisa los permisos USB del navegador.':e.message)}
  finally{busy=false;render()}
 }
-async function send(){
- await sync(device,log,controller.signal);
+async function send(date=new Date()){
+ await sync(device,log,controller.signal,date);
  $('last').textContent=new Date().toTimeString().slice(0,8);
  notice('El teclado respondió al envío. Comprueba la hora en su pantalla.');
 }
@@ -55,10 +58,10 @@ async function attach(d){
  if(!d.opened)await d.open();
  controller=new AbortController();device=d;
  log('AK820 conectado · 0C45:800A · FF68');render();
- if($('auto').checked)await send();
+ if($('auto').checked&&!$('manual').checked)await send();
 }
 function reset(){
- controller?.abort();device=null;$('last').textContent='—';render();
+ resetEditors();backups.clear();controller?.abort();device=null;$('last').textContent='—';render();
 }
 $('connect').onclick=()=>run(async()=>{
  if(device){paused=true;await device.close();reset();log('Sesión cerrada.');return}
@@ -68,9 +71,9 @@ $('connect').onclick=()=>run(async()=>{
  if(matches.length!==1)throw Error('Selecciona un único AK820 Pro con interfaz FF68.');
  paused=false;await attach(matches[0]);
 });
-$('sync').onclick=()=>run(send);
+$('sync').onclick=()=>run(()=>send(chosenTime()));
 async function reconnect(){
- if(!$('auto').checked||device||paused||busy)return;
+ if($('manual').checked||!$('auto').checked||device||paused||busy)return;
  await run(async()=>{
   const devices=(await hid.getDevices()).filter(compatible);
   if(devices.length===1)await attach(devices[0]);
@@ -86,6 +89,7 @@ $('auto').onchange=()=>{
  log('Sincronización automática '+($('auto').checked?'activada':'desactivada'));
  if(hid)reconnect();
 };
+initEditors();
 if(hid){
  log('WebHID disponible. Esperando conexión USB.');
  hid.addEventListener('disconnect',e=>{if(device===e.device){reset();notice('Cable USB desconectado.')}});

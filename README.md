@@ -1,20 +1,24 @@
-# Ajazz Web Control
+# Ajazz Web Control 2.0
 
-[Usar la herramienta](https://ajazz-ak820pro.vercel.app/)
+[Usar la herramienta](https://ajazz-ak820pro.vercel.app/) · Creado por [Ander](https://anderfdez.vercel.app).
 
-Configurador local para el reloj del AK820 Pro USB 0C45:800A, interfaz FF68, uso 61 hexadecimal, salida de 64 bytes. Sin dependencias ni instalación.
+Configurador no oficial del EPOMAKER Ajazz AK820 Pro. Interfaz en español, inglés y francés. Uso local sin instalación o mediante HTTPS en Chromium, Chrome y Edge de escritorio.
 
-1. Abre index.html en Chromium, Chrome o Edge de escritorio. Mantén juntos los archivos HTML, CSS y JS.
-2. Conecta el teclado en modo cableado. Pulsa Conectar teclado y selecciona AK820.
-3. Pulsa Sincronizar hora y comprueba la pantalla física. El reloj de la web representa la hora del ordenador.
-4. Si activas la sincronización automática, la web intentará sincronizar al abrirse y al reconectar el único dispositivo compatible autorizado. El navegador puede solicitar de nuevo el permiso. Mantén la pestaña abierta.
+## Conexión
 
-Solo se envía el comando de reloj 0x34. La respuesta debe empezar por 55 34 e incluir la misma fecha y hora. La ilustración es una referencia visual. No hay controles de RGB, macros o reasignación. Los datos del teclado permanecen en el navegador. En Vercel se miden visitas y rendimiento con Web Analytics y Speed Insights. No se incluyen eventos personalizados ni datos USB.
+Conecta el teclado con un cable de datos y el selector en modo USB. Pulsa **Conectar teclado** y selecciona AK820. Este proyecto se limita a USB 0C45:800A con interfaz FF68 de 64 bytes, uso 0x61. Para subir animaciones también requiere FF67 de 4104 bytes. No se admiten las revisiones FF13, Bluetooth ni el receptor de 2,4 GHz. Conecta un solo AK820 durante la transferencia.
 
-Para ejecutar las pruebas usa `node --test test.cjs`. Para publicar en un alojamiento estático con HTTPS copia index.html, style.css, app.js, keyboard.js, i18n.js e hid.js en la misma carpeta.
+## Controles
 
-[Protocolo de referencia](https://github.com/wsclx/ak820pro-modder/blob/main/docs/PROTOCOL.md)
+- **Fecha y hora**. Envía la hora local del equipo o selecciona fecha y hora manuales. La sincronización automática necesita una página abierta y un único teclado autorizado. El modo manual la pausa. El reloj del dibujo es una vista previa.
+- **Iluminación RGB**. Lee los ajustes actuales o configura el efecto, los colores, la dirección, el brillo y la velocidad. Los 20 efectos no admiten necesariamente todos los ajustes. La vista del teclado es orientativa. Aplicar escribe en el teclado y contrasta el resultado con una segunda lectura.
+- **Teclas**. Elige Base o Fn y pulsa Leer teclado. Elige una tecla en el dibujo o en la lista, selecciona el destino y pulsa Preparar cambio. Puedes encadenar varios cambios. Guardar pide confirmación y verifica la tabla. Recuperar mapa anterior restaura el último mapa verificado de la capa durante la conexión actual. Para devolver una posición a su valor inicial usa Usar valor de fábrica y guarda. La asignación utiliza códigos USB, cuya interpretación depende de la distribución del sistema operativo. Las posiciones ambiguas y la tecla Fn física quedan protegidas.
+- **Pantalla TFT**. Elige un GIF, WebP, PNG o JPEG de hasta 10 MB. Usa un navegador con ImageDecoder. Se adapta a 128 × 128 con recorte o bandas negras. Se aceptan hasta 255 fotogramas, sujetos a la capacidad que comunique el dispositivo y a límites de memoria. Elige Enviar a la pantalla, autoriza la interfaz adicional y confirma la sustitución. Mantén conectado el teclado y la pestaña abierta hasta terminar. Fn + Delete alterna la pantalla en firmware compatible. No se puede recuperar desde la web la animación sustituida.
 
-Creado por [Ander](https://anderfdez.vercel.app).
+## Estado y pruebas
 
-La interfaz detecta español, inglés y francés en el orden de preferencias del navegador. La elección manual se guarda localmente. El modo automático usa inglés si no hay coincidencias.
+El reloj se probó en hardware con el protocolo de la primera versión. Las escrituras RGB, de mapas y de pantalla son experimentales y se han probado en simulación. El registro diferencia la respuesta del dispositivo de un envío sin confirmación. Si una escritura falla, vuelve a leer la configuración antes de repetirla. No se incluye ninguna operación de actualización de firmware.
+
+Ejecuta `node --test test.cjs` para comprobar los paquetes sin conectar un dispositivo. Para publicar, sirve index.html, style.css y todos los archivos .js juntos. No hay paso de compilación. Vercel Web Analytics y Speed Insights solo se activan en los dominios de Vercel. No se mandan datos HID ni imágenes a estos servicios.
+
+[Protocolo de referencia](https://github.com/wsclx/ak820pro-modder/blob/main/docs/PROTOCOL.md) · [Configurador que inspiró la interfaz](https://github.com/igordev96/AJAZZ-AK820-Pro-Driver)

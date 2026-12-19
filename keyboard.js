@@ -26,16 +26,17 @@ function drawKeyboard(board) {
  ${[[24,87],[124,325],[463,324],[800,325],[1139,86]].map(([x,w])=>rect(x,25,w,87,4,'#080909')).join('')}
  ${rect(1250,125,89,247,4,'#080909')}${rect(1249,375,89,82,5,'#080909')}</g>`;
  function light(x,y,w,color){
-  s+=`<g transform="translate(${x} ${y})">${rect(0,0,w,3,1,color)}<rect y="-3" width="${w}" height="8" filter="url(#glow)" opacity=".88" fill="${color}"/></g>`;
+  s+=`<g class="light" transform="translate(${x} ${y})">${rect(0,0,w,3,1,color)}<rect y="-3" width="${w}" height="8" filter="url(#glow)" opacity=".88" fill="${color}"/></g>`;
  }
  for(const [x,y,w] of [[129,107,318],[468,107,314],[804,107,316],[30,204,1184],[30,284,1184],[30,364,1184],[30,444,1105],[30,522,1020]])light(x,y,w,'url(#rgb)');
  for(const y of [108,207,287,367])light(y===108?1144:1256,y,76,'#40cfc1');
  light(1159,462,72,'#3abbf0');light(1080,542,228,'#40a7ce');
+ let keyIndex=0;
  function key(x,y,unit,label,tone){
   const w=unit-4,h=76,c=colors[tone];
   const dx=x<190?9:x>1120?21:13;
   const f=w-26;
-  s+=`<g transform="translate(${x} ${y})">
+  s+=`<g data-key="${keyIndex++}" transform="translate(${x} ${y})">
   ${rect(0,0,w,h,3,'url(#'+tone+'side)')}
   <path d="M1 75L${dx+2} 57H${dx+f-2}L${w-1} 75Z" fill="${c[2]}"/>
   <path d="M0 1L${dx} 5H${dx+f}L${w} 1Z" fill="${c[4]}"/>
