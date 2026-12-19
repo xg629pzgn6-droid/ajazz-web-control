@@ -51,22 +51,30 @@ const AK = (()=>{
    for(let i=0;i<out.length;i+=56)out.set(await exchange(frame(cmd,i)),i);
    return out;
   }
-  async function write(cmd,data,previous){
+  async function write(cmd,data,previous,onReadback){
    if(![34,35,38].includes(cmd)||!equal(await read(cmd-16),previous))throw Error('Configuración modificada. Vuelve a leer.');
    if(data.length!==sizes[cmd])throw Error('Datos inválidos');
    for(let i=0;i<data.length;i+=56)await exchange(frame(cmd,i,data),600);
    const stored=await read(cmd-16);
+   if(cmd===35)onReadback?.(stored);
    if(!equal(stored,data))throw Error('La lectura no coincide. Comprueba el dispositivo.');
    return stored;
   }
   return {exchange,read,write};
+ }
+ function decodeRgb(data){
+  if(!(data instanceof Uint8Array)||data.length!==16||data.every(x=>x===255)||data.every(x=>x===0))throw Error('Respuesta RGB vacía o incompleta');
+  const [mode]=data;
+  const color=i=>'#'+Array.from(data.slice(i,i+3),x=>x.toString(16).padStart(2,'0')).join('');
+  return {mode,color:color(1),secondary:color(5),rainbow:data[8]!==0,
+   brightness:data[9]<=5?data[9]:null,speed:data[10]<=5?data[10]:null,direction:data[11]<=3?data[11]:null};
  }
  function rgb({mode,color,secondary,rainbow,brightness,speed,direction}){
   const parse=s=>{
    if(!/^#[\da-f]{6}$/i.test(s))throw Error('Datos inválidos');
    return s.slice(1).match(/../g).map(x=>parseInt(x,16));
   };
-  if([mode,brightness,speed,direction].some((n,i)=>!Number.isInteger(n)||n<0||n>[19,5,5,3][i]))throw Error('Datos inválidos');
+  if([mode,brightness,speed,direction].some((n,i)=>!Number.isInteger(n)||n<0||(n>[19,5,5,3][i]&&!(i===0&&n===0x80))))throw Error('Datos inválidos');
   return Uint8Array.of(mode,...parse(color),255,...parse(secondary),+!!rainbow,brightness,speed,direction,0,0,170,85);
  }
  function slot(factory,usage){
@@ -123,6 +131,6 @@ const AK = (()=>{
   }
   return ack;
  }
- return {frame,channel,rgb,matrix,slot,encode,chunks,tft,upload,equal};
+ return {frame,channel,rgb,decodeRgb,matrix,slot,encode,chunks,tft,upload,equal};
 })();
 if(typeof module!=='undefined')module.exports=AK;

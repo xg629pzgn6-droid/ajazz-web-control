@@ -130,3 +130,14 @@ test('Una respuesta de otra posición no se acepta para la lectura',async()=>{
  };
  assert.equal((await io.read(19))[0],1);assert.equal(sent,1);
 });
+test('RGB: modo personalizado y parámetros de lectura fuera de escala',()=>{
+ const raw=Uint8Array.of(128,1,2,3,255,4,5,6,1,4,5,2,0,0,170,85);
+ assert.deepEqual(ak.rgb(ak.decodeRgb(raw)),raw);
+ raw.set([255,8,7,0,0,0,0],9);
+ const cfg=ak.decodeRgb(raw);
+ assert.equal(cfg.color,'#010203');
+ assert.deepEqual([cfg.brightness,cfg.speed,cfg.direction],[null,null,null]);
+ assert.throws(()=>ak.rgb(cfg));
+ assert.throws(()=>ak.rgb({...ak.decodeRgb(Uint8Array.from({length:16},()=>1)),mode:81}));
+ for(const b of [new Uint8Array(16),new Uint8Array(16).fill(255),raw.slice(1)])assert.throws(()=>ak.decodeRgb(b));
+});

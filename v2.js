@@ -18,7 +18,7 @@ function chosenTime(){
  if(!input.value||!input.checkValidity()||isNaN(date)||date.getFullYear()<2000||date.getFullYear()>2099)throw Error('Fecha inválida');
  return date;
 }
-function resetEditors(){map=null;changes.clear();paintMap()}
+function resetEditors(){$('rgbBytes').textContent='';map=null;changes.clear();paintMap()}
 function renderEditors(){
  const locked=!device||busy;
  for(const id of ['readRgb','writeRgb','readKeys'])$(id).disabled=locked;
@@ -37,7 +37,8 @@ function renderEditors(){
 function refreshEditors(){
  const old=$('effect').selectedIndex;
  $('effect').replaceChildren(...effects[languages.indexOf(language)].split('|').map((n,i)=>new Option(n,i)));
- $('effect').selectedIndex=old<0?1:old;
+ $('effect').add(new Option(t('Personalizado por tecla'),128));
+ $('effect').selectedIndex=old<0||old>20?1:old;
  $('play').textContent=t(playing?'Pausa':'Reproducir');
  paintMap();
 }
@@ -54,7 +55,7 @@ function tab(id){
  else play(false);
 }
 function rgbSettings(){
- return {mode:$('effect').selectedIndex,brightness:+$('brightness').value,speed:+$('speed').value,direction:$('direction').selectedIndex,color:$('primary').value,secondary:$('secondary').value,rainbow:$('rainbow').checked};
+ return {mode:Number($('effect').value),brightness:+$('brightness').value,speed:+$('speed').value,direction:$('direction').selectedIndex,color:$('primary').value,secondary:$('secondary').value,rainbow:$('rainbow').checked};
 }
 let originalStops=[];
 function previewRgb(){
@@ -68,19 +69,32 @@ function previewRgb(){
  $('board').style.setProperty('--period',(2.4-0.39*cfg.speed)+'s');
  for(const el of document.querySelectorAll('.light'))el.style.opacity=cfg.mode?cfg.brightness/5:0;
 }
+function showRgb(data){
+ const line='RX 0x13 · '+hex(data);
+ $('rgbBytes').textContent=line;
+ log(line);
+ return AK.decodeRgb(data);
+}
 async function readRgb(){
- const data=await channel().read(19);
- if(data[0]>19||data[9]>5||data[10]>5||data[11]>3)throw Error('Modo no compatible');
- $('effect').selectedIndex=data[0];$('primary').value='#'+hex(data.slice(1,4)).replaceAll(' ','');
- $('secondary').value='#'+hex(data.slice(5,8)).replaceAll(' ','');
- $('rainbow').checked=data[8]>0;$('brightness').value=data[9];$('speed').value=data[10];$('direction').selectedIndex=data[11];
- previewRgb();notice('Iluminación leída');
+ const cfg=showRgb(await channel().read(19));
+ $('effect').value=String(cfg.mode);
+ $('primary').value=cfg.color;
+ $('secondary').value=cfg.secondary;
+ $('rainbow').checked=cfg.rainbow;
+ $('brightness').value=cfg.brightness??4;
+ $('speed').value=cfg.speed??3;
+ $('direction').selectedIndex=cfg.direction??0;
+ previewRgb();
+ if($('effect').selectedIndex<0)notice('Selecciona un efecto compatible');
+ else notice(Object.values(cfg).includes(null)?'Lectura parcial. Revisa brillo, velocidad y dirección antes de aplicar.':'Iluminación leída');
 }
 async function writeRgb(){
+ if($('effect').selectedIndex<0)throw Error('Selecciona un efecto compatible');
  const io=channel(),next=AK.rgb(rgbSettings());
  const before=await io.read(19);
- if(before[0]>80||before[9]>5||before[10]>5||before[11]>3||before[14]!==170||before[15]!==85)throw Error('Datos inválidos');
- await io.write(35,next,before);
+ showRgb(before);
+ log('TX 0x23 · '+hex(next));
+ await io.write(35,next,before,showRgb);
  notice('Iluminación verificada');
 }
 function offset(index=+$('origin').value){
