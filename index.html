@@ -2,7 +2,20 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AK820 Pro · Ajazz Web Control</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="hid.js"></script><script defer src="keyboard.js"></script><script defer src="app.js"></script></head>
+<script defer src="hid.js"></script><script defer src="keyboard.js"></script><script defer src="app.js"></script><script>
+if (location.protocol === 'https:' && location.hostname.endsWith('.vercel.app')) {
+  for (const [key, path] of [['va', 'insights'], ['si', 'speed-insights']]) {
+    const queue = key + 'q';
+    window[key] = window[key] || function () {
+      (window[queue] = window[queue] || []).push(arguments);
+    };
+    const script = document.createElement('script');
+    script.src = '/_vercel/' + path + '/script.js';
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+}
+</script></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="usb" viewBox="0 0 24 24"><path d="M12 19V3m-3 3 3-3 3 3M5 10v3l7 4m0-4 7-4V6"/><circle cx="12" cy="20" r="2"/><circle cx="5" cy="9" r="1.5"/><path d="M18 5h2v2h-2z"/></symbol>
@@ -30,6 +43,6 @@
 <footer><span>Ajazz Web Control · v1.0 · No oficial</span><span>Creado por <a href="https://anderfdez.vercel.app" target="_blank" rel="noopener noreferrer">Ander</a></span></footer>
 </main>
 <dialog id="dialog"><form method="dialog"><button class="plain" aria-label="Cerrar">×</button></form>
-<div id="instructions"><h2>Conectar el AK820 Pro</h2><ol><li>Usa un cable USB de datos y coloca el selector del teclado en modo cableado.</li><li>Abre esta página en Chrome, Chromium o Edge de escritorio. Pulsa «Conectar teclado» y elige AK820.</li><li>Pulsa «Sincronizar hora» y comprueba la pantalla. La hora mostrada en la web procede de tu ordenador.</li></ol><p>Solo es compatible la revisión USB 0C45:800A con interfaz FF68 de 64 bytes. Bluetooth y el receptor inalámbrico quedan fuera de esta versión.</p><p>La sincronización automática funciona con esta página abierta y un único teclado autorizado. Al desconectar desde la web, se pausa hasta que vuelvas a conectar manualmente.</p><p>El registro muestra los primeros 18 bytes de cada mensaje del reloj. Todo se procesa localmente.</p></div>
+<div id="instructions"><h2>Conectar el AK820 Pro</h2><ol><li>Usa un cable USB de datos y coloca el selector del teclado en modo cableado.</li><li>Abre esta página en Chrome, Chromium o Edge de escritorio. Pulsa «Conectar teclado» y elige AK820.</li><li>Pulsa «Sincronizar hora» y comprueba la pantalla. La hora mostrada en la web procede de tu ordenador.</li></ol><p>Solo es compatible la revisión USB 0C45:800A con interfaz FF68 de 64 bytes. Bluetooth y el receptor inalámbrico quedan fuera de esta versión.</p><p>La sincronización automática funciona con esta página abierta y un único teclado autorizado. Al desconectar desde la web, se pausa hasta que vuelvas a conectar manualmente.</p><p>El registro muestra los primeros 18 bytes de cada mensaje del reloj. Los mensajes USB se procesan solo en tu equipo. La web publicada usa Vercel Web Analytics y Speed Insights para medir visitas y rendimiento.</p></div>
 <div id="history"><h2>Registro USB</h2><pre id="output"></pre><button id="copy">Copiar registro</button></div>
 </dialog></body></html>

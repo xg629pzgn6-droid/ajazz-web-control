@@ -24,3 +24,13 @@ test('Teclado vectorial sin fotos con reloj y fecha',()=>{
  assert.match(board.innerHTML,/id="lcdDate"/);
  assert.doesNotMatch(board.innerHTML,/<image|<img|\.webp|\.jpg/);
 });
+test('Las métricas solo se cargan en Vercel, sin acceso al dispositivo',()=>{
+ const script=require('node:fs').readFileSync('index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+ const run=url=>{
+  const paths=[];
+  require('node:vm').runInNewContext(script,{location:new URL(url),window:{},document:{createElement:()=>({}),head:{appendChild:s=>paths.push(s.src)}}});
+  return paths;
+ };
+ assert.deepEqual(run('file:///index.html'),[]);
+ assert.deepEqual(run('https://ajazz-ak820pro.vercel.app'),['/_vercel/insights/script.js','/_vercel/speed-insights/script.js']);
+});
