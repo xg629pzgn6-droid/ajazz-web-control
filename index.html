@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AK820 Pro · Ajazz Web Control</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="hid.js"></script><script defer src="app.js"></script></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="usb" viewBox="0 0 24 24"><path d="M12 19V3m-3 3 3-3 3 3M5 10v3l7 4m0-4 7-4V6"/><circle cx="12" cy="20" r="2"/><circle cx="5" cy="9" r="1.5"/><path d="M18 5h2v2h-2z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01"/></symbol>
+<symbol id="activity" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4.6 9A8 8 0 0 1 20 11M4 13a8 8 0 0 0 15.4 2"/></symbol>
+</svg>
+<header><nav><strong><svg viewBox="0 0 40 30" class="brand"><path d="M0 28 16 2h8L8 28zm12 0L26 5l14 23H21l4-7h3l-2-4-7 11z"/></svg>AJAZZ</strong><span>Web Control</span><button class="plain" id="guide"><svg><use href="#help"/></svg>Ayuda</button></nav></header>
+<main>
+<section class="intro"><h1>AK820 Pro</h1><span id="status" role="status">Desconectado</span><button id="connect"><svg><use href="#usb"/></svg><span>Conectar teclado</span></button></section>
+<p id="notice" role="status" hidden></p>
+<section class="showcase" aria-label="Ilustración del teclado Ajazz AK820 Pro"><div id="board" aria-hidden="true"></div></section>
+<div class="cards">
+<section class="panel"><h2><svg><use href="#clock"/></svg>Reloj del teclado</h2>
+<div class="time"><span id="hm"></span><span id="ss"></span></div>
+<p id="date"></p><div class="source">Hora del equipo · <span id="zone"></span></div>
+<button id="sync" disabled><svg><use href="#refresh"/></svg>Sincronizar hora</button>
+<label><input id="auto" type="checkbox" role="switch">Sincronizar al conectar por USB</label>
+</section>
+<section class="panel"><h2><svg><use href="#activity"/></svg>Diagnóstico USB</h2>
+<dl><div><dt>WebHID</dt><dd id="support"></dd></div><div><dt>Dispositivo</dt><dd id="product">Sin conectar</dd></div><div><dt>VID / PID esperado</dt><dd>0C45 : 800A</dd></div><div><dt>Interfaz de control</dt><dd>FF68 · 64 bytes</dd></div><div><dt>Última respuesta</dt><dd id="last">—</dd></div></dl>
+<button class="secondary" id="logs"><span class="terminal">›_</span>Ver registro USB</button>
+</section></div>
+<footer><span>Ajazz Web Control · v1.0 · No oficial</span><span>Creado por <a href="https://anderfdez.vercel.app" target="_blank" rel="noopener noreferrer">Ander</a></span></footer>
+</main>
+<dialog id="dialog"><form method="dialog"><button class="plain" aria-label="Cerrar">×</button></form>
+<div id="instructions"><h2>Conectar el AK820 Pro</h2><ol><li>Usa un cable USB de datos y coloca el selector del teclado en modo cableado.</li><li>Abre esta página en Chrome, Chromium o Edge de escritorio. Pulsa «Conectar teclado» y elige AK820.</li><li>Pulsa «Sincronizar hora» y comprueba la pantalla. La hora mostrada en la web procede de tu ordenador.</li></ol><p>Solo es compatible la revisión USB 0C45:800A con interfaz FF68 de 64 bytes. Bluetooth y el receptor inalámbrico quedan fuera de esta versión.</p><p>La sincronización automática funciona con esta página abierta y un único teclado autorizado. Al desconectar desde la web, se pausa hasta que vuelvas a conectar manualmente.</p><p>El registro muestra los primeros 18 bytes de cada mensaje del reloj. Todo se procesa localmente.</p></div>
+<div id="history"><h2>Registro USB</h2><pre id="output"></pre><button id="copy">Copiar registro</button></div>
+</dialog></body></html>
