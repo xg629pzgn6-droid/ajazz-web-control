@@ -55,6 +55,7 @@ const AK = (()=>{
    if(![34,35,38].includes(cmd)||!equal(await read(cmd-16),previous))throw Error('Configuración modificada. Vuelve a leer.');
    if(data.length!==sizes[cmd])throw Error('Datos inválidos');
    for(let i=0;i<data.length;i+=56)await exchange(frame(cmd,i,data),600);
+   if(cmd===35)await new Promise(resolve=>setTimeout(resolve,200));
    const stored=await read(cmd-16);
    if(cmd===35)onReadback?.(stored);
    // FF68 may zero driverSetting and the SET check bytes on GET.
@@ -72,6 +73,24 @@ const AK = (()=>{
   const color=i=>'#'+Array.from(data.slice(i,i+3),x=>x.toString(16).padStart(2,'0')).join('');
   return {mode,color:color(1),secondary:color(5),rainbow:data[8]!==0,
    brightness:data[9]<=5?data[9]:null,speed:data[10]<=5?data[10]:null,direction:data[11]<=3?data[11]:null};
+ }
+ // A zero colour block does not reveal the active Fn palette on 0C45:800A.
+ function hasPalette(data){
+  return [1,2,3,5,6,7,8].some(i=>data[i]!==0);
+ }
+ function prepareRgb(settings,previous,edited){
+  const current=decodeRgb(previous);
+  const next=rgb(settings);
+  if(!edited)return next;
+  // Preserve multi-state colorMode and any settings the user did not edit.
+  const fields={primary:[1,2,3],secondary:[5,6,7],rainbow:[8],brightness:[9],speed:[10],direction:[11]};
+  for(const [name,indices] of Object.entries(fields)){
+   if(!edited.has(name))for(const i of indices)next[i]=previous[i];
+  }
+  if(current.mode===settings.mode)next[12]=previous[12];
+  if(!hasPalette(previous)&&!edited.has('primary')&&!next[8]&&settings.mode!==0&&settings.mode!==128)
+   throw Error('Elige un color principal o activa Arcoíris.');
+  return next;
  }
  function rgb({mode,color,secondary,rainbow,brightness,speed,direction}){
   const parse=s=>{
@@ -135,6 +154,6 @@ const AK = (()=>{
   }
   return ack;
  }
- return {frame,channel,rgb,decodeRgb,matrix,slot,encode,chunks,tft,upload,equal};
+ return {frame,channel,rgb,decodeRgb,prepareRgb,hasPalette,matrix,slot,encode,chunks,tft,upload,equal};
 })();
 if(typeof module!=='undefined')module.exports=AK;

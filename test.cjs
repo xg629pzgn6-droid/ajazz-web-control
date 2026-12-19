@@ -160,3 +160,17 @@ test('AK820 USB: lectura 0x14, verificación sin marcadores SET y rechazo de bri
  await assert.rejects(io.write(35,ak.rgb(cfg),normal),/no coincide/);
  assert.throws(()=>ak.rgb({...cfg,mode:21}));
 });
+test('AK820 800A: Fn + derecha cambia las luces sin informar del color',()=>{
+ const raw=Uint8Array.of(4,0,0,0,0,0,0,0,0,5,2,0,0,0,0,0);
+ const cfg=ak.decodeRgb(raw);
+ assert.equal(ak.hasPalette(raw),false);
+ assert.throws(()=>ak.prepareRgb({...cfg,brightness:3},raw,new Set(['brightness'])),/color principal/);
+ const cyan=ak.prepareRgb({...cfg,mode:1,color:'#00ffff'},raw,new Set(['primary','rainbow','effect']));
+ assert.deepEqual([...cyan],[1,0,255,255,255,0,0,0,0,5,2,0,0,0,170,85]);
+ assert.equal(ak.prepareRgb({...cfg,rainbow:true},raw,new Set(['rainbow']))[8],1);
+});
+test('RGB: conservar colorMode y subtipo al ajustar el brillo',()=>{
+ const raw=Uint8Array.of(4,30,40,50,255,60,70,80,3,5,2,0,2,0,170,85);
+ const next=ak.prepareRgb({...ak.decodeRgb(raw),brightness:4},raw,new Set(['brightness']));
+ assert.deepEqual(next,raw.map((v,i)=>i===9?4:v));
+});

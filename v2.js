@@ -18,7 +18,9 @@ function chosenTime(){
  if(!input.value||!input.checkValidity()||isNaN(date)||date.getFullYear()<2000||date.getFullYear()>2099)throw Error('Fecha inválida');
  return date;
 }
-function resetEditors(){$('rgbBytes').textContent='';map=null;changes.clear();paintMap()}
+let rgbSnapshot=null;
+const rgbEdits=new Set();
+function resetEditors(){rgbSnapshot=null;rgbEdits.clear();$('unknownColor').hidden=true;$('rgbBytes').textContent='';map=null;changes.clear();paintMap()}
 function renderEditors(){
  const locked=!device||busy;
  for(const id of ['readRgb','writeRgb','readKeys'])$(id).disabled=locked;
@@ -79,9 +81,15 @@ function showRgb(data){
 function displayRgb(data){
  const cfg=showRgb(data);
  $('effect').value=String(cfg.mode);
- $('primary').value=cfg.color;
- $('secondary').value=cfg.secondary;
+ rgbSnapshot=data.slice();
+ rgbEdits.clear();
+ $('unknownColor').hidden=AK.hasPalette(data);
+ if(AK.hasPalette(data)){
+  $('primary').value=cfg.color;
+  $('secondary').value=cfg.secondary;
+ }
  $('rainbow').checked=cfg.rainbow;
+ $('rainbow').indeterminate=!AK.hasPalette(data);
  $('brightness').value=cfg.brightness??4;
  $('speed').value=cfg.speed??3;
  $('direction').selectedIndex=cfg.direction??0;
@@ -97,12 +105,15 @@ async function readRgb(){
 async function writeRgb(){
  if($('effect').selectedIndex<0)throw Error('Selecciona un efecto compatible');
  if(rgbSettings().mode===20)throw Error('El teclado no acepta el modo 20 por USB. Elige otro efecto para aplicar cambios.');
- const io=channel(),next=AK.rgb(rgbSettings());
+ const io=channel();
  const before=await io.read(19);
  showRgb(before);
+ if(rgbSnapshot&&!AK.equal(before,rgbSnapshot))throw Error('Configuración modificada. Vuelve a leer.');
+ if(rgbSnapshot&&!rgbEdits.size&&rgbSettings().mode===before[0])return notice('Sin cambios de iluminación');
+ const next=AK.prepareRgb(rgbSettings(),before,rgbSnapshot?rgbEdits:null);
  log('TX 0x23 · '+hex(next));
  await io.write(35,next,before,displayRgb);
- notice('Iluminación verificada');
+ notice('Los datos USB coinciden. Comprueba las luces en el teclado.');
 }
 function offset(index=+$('origin').value){
  return map?AK.slot(map.base,usages[index]):-1;
@@ -256,7 +267,15 @@ function initEditors(){
   document.querySelector('.source').hidden=$('manual').checked;tick();
  };
  $('customTime').oninput=tick;
- $('rgbView').oninput=previewRgb;
+ $('rgbView').oninput=({target})=>{
+  rgbEdits.add(target.id);
+  if(['primary','secondary','rainbow'].includes(target.id)){
+   $('rainbow').indeterminate=false;
+   if(target.id!=='rainbow')$('rainbow').checked=false;
+   rgbEdits.add('rainbow');
+  }
+  previewRgb();
+ };
  $('readRgb').onclick=()=>run(readRgb);$('writeRgb').onclick=()=>run(writeRgb);
  labels.forEach((name,i)=>{
   if(!usages[i])return;
