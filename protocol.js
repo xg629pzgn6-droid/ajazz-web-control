@@ -78,7 +78,7 @@ const AK = (()=>{
    if(!/^#[\da-f]{6}$/i.test(s))throw Error('Datos inválidos');
    return s.slice(1).match(/../g).map(x=>parseInt(x,16));
   };
-  if([mode,brightness,speed,direction].some((n,i)=>!Number.isInteger(n)||n<0||(n>[20,5,5,3][i]&&!(i===0&&n===0x80))))throw Error('Datos inválidos');
+  if([mode,brightness,speed,direction].some((n,i)=>!Number.isInteger(n)||n<0||(n>[19,5,5,3][i]&&!(i===0&&n===0x80))))throw Error('Datos inválidos');
   return Uint8Array.of(mode,...parse(color),255,...parse(secondary),+!!rainbow,brightness,speed,direction,0,0,170,85);
  }
  function slot(factory,usage){

@@ -48,6 +48,7 @@ const translations=new Map([
  ["Enviar a la pantalla", "Upload to display", "Envoyer à l’écran"],
  ["Fecha y hora manuales", "Set date and time manually", "Date et heure manuelles"],
  ["Fecha inválida", "Invalid date", "Date invalide"],
+ ["El teclado no acepta el modo 20 por USB. Elige otro efecto para aplicar cambios.","The keyboard rejected mode 20 over USB. Choose another effect to apply changes.","Le clavier refuse le mode 20 par USB. Choisissez un autre effet pour appliquer les modifications."],
  ["Respuesta RGB vacía o incompleta","Empty or incomplete RGB response","Réponse RGB vide ou incomplète"],
  ["Personalizado por tecla","Custom per key","Personnalisé par touche"],
  ["Selecciona un efecto compatible","Select a supported effect","Sélectionnez un effet compatible"],

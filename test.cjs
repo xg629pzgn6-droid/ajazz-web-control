@@ -152,8 +152,11 @@ test('AK820 USB: lectura 0x14, verificación sin marcadores SET y rechazo de bri
   await send(id,b);
   if(b[1]===35)for(const i of [4,14,15])memory[19][i]=0;
  };
- assert.deepEqual(await io.write(35,ak.rgb(cfg),raw),raw);
+ assert.throws(()=>ak.rgb(cfg));
+ cfg.mode=2;
+ const normal=raw.slice();normal[0]=2;
+ assert.deepEqual(await io.write(35,ak.rgb(cfg),raw),normal);
  d.sendReport=async(id,b)=>{await send(id,b);if(b[1]===35)memory[19][9]=1};
- await assert.rejects(io.write(35,ak.rgb(cfg),raw),/no coincide/);
+ await assert.rejects(io.write(35,ak.rgb(cfg),normal),/no coincide/);
  assert.throws(()=>ak.rgb({...cfg,mode:21}));
 });

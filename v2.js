@@ -1,8 +1,8 @@
 'use strict';
 const effects=[
- 'Apagado|Fijo|Pulsación|Apagar al pulsar|Destellos|Caída|Multicolor|Respiración|Espectro|Expansión|Desplazamiento|Onda|Rotación|Explosión|Lanzamiento|Ondas|Flujo|Pulso|Diagonal|Vaivén|Modo 20 (0x14)',
- 'Off|Static|Key press|Fade on press|Glitter|Falling|Colorful|Breathing|Spectrum|Outward|Scrolling|Rolling|Rotating|Explosion|Launch|Ripples|Flow|Pulse|Tilt|Shuttle|Mode 20 (0x14)',
- 'Éteint|Fixe|Appui|Extinction à la frappe|Scintillement|Chute|Multicolore|Respiration|Spectre|Expansion|Défilement|Vague|Rotation|Explosion|Lancement|Ondulations|Flux|Pulsation|Diagonale|Va-et-vient|Mode 20 (0x14)'
+ 'Apagado|Fijo|Pulsación|Apagar al pulsar|Destellos|Caída|Multicolor|Respiración|Espectro|Expansión|Desplazamiento|Onda|Rotación|Explosión|Lanzamiento|Ondas|Flujo|Pulso|Diagonal|Vaivén|Modo 20 (solo lectura)',
+ 'Off|Static|Key press|Fade on press|Glitter|Falling|Colorful|Breathing|Spectrum|Outward|Scrolling|Rolling|Rotating|Explosion|Launch|Ripples|Flow|Pulse|Tilt|Shuttle|Mode 20 (read only)',
+ 'Éteint|Fixe|Appui|Extinction à la frappe|Scintillement|Chute|Multicolore|Respiration|Spectre|Expansion|Défilement|Vague|Rotation|Explosion|Lancement|Ondulations|Flux|Pulsation|Diagonale|Va-et-vient|Mode 20 (read only)'
 ];
 const labels=['Esc',...Array.from({length:12},(_,i)=>'F'+(i+1)),'Delete','`',...'1234567890-=','Backspace','Tab',...'QWERTYUIOP[]\\','Caps Lock',...'ASDFGHJKL;',"'","Enter","L Shift",...'ZXCVBNM,./','R Shift','L Ctrl','Win / ⌘','L Alt','Space','R Alt','Fn','R Ctrl','Home','PgUp','PgDn','↑','←','↓','→'];
 const usages=[41,...Array.from({length:12},(_,i)=>58+i),76,53,...Array.from({length:10},(_,i)=>30+i),45,46,42,43,
@@ -37,6 +37,7 @@ function renderEditors(){
 function refreshEditors(){
  const old=$('effect').selectedIndex;
  $('effect').replaceChildren(...effects[languages.indexOf(language)].split('|').map((n,i)=>new Option(n,i)));
+ $('effect').options[20].disabled=true;
  $('effect').add(new Option(t('Personalizado por tecla'),128));
  $('effect').selectedIndex=old<0||old>21?1:old;
  $('play').textContent=t(playing?'Pausa':'Reproducir');
@@ -75,8 +76,8 @@ function showRgb(data){
  log(line);
  return AK.decodeRgb(data);
 }
-async function readRgb(){
- const cfg=showRgb(await channel().read(19));
+function displayRgb(data){
+ const cfg=showRgb(data);
  $('effect').value=String(cfg.mode);
  $('primary').value=cfg.color;
  $('secondary').value=cfg.secondary;
@@ -85,16 +86,22 @@ async function readRgb(){
  $('speed').value=cfg.speed??3;
  $('direction').selectedIndex=cfg.direction??0;
  previewRgb();
- if($('effect').selectedIndex<0)notice('Selecciona un efecto compatible');
+ return cfg;
+}
+async function readRgb(){
+ const cfg=displayRgb(await channel().read(19));
+ if(cfg.mode===20)notice('El teclado no acepta el modo 20 por USB. Elige otro efecto para aplicar cambios.');
+ else if($('effect').selectedIndex<0)notice('Selecciona un efecto compatible');
  else notice(Object.values(cfg).includes(null)?'Lectura parcial. Revisa brillo, velocidad y dirección antes de aplicar.':'Iluminación leída');
 }
 async function writeRgb(){
  if($('effect').selectedIndex<0)throw Error('Selecciona un efecto compatible');
+ if(rgbSettings().mode===20)throw Error('El teclado no acepta el modo 20 por USB. Elige otro efecto para aplicar cambios.');
  const io=channel(),next=AK.rgb(rgbSettings());
  const before=await io.read(19);
  showRgb(before);
  log('TX 0x23 · '+hex(next));
- await io.write(35,next,before,showRgb);
+ await io.write(35,next,before,displayRgb);
  notice('Iluminación verificada');
 }
 function offset(index=+$('origin').value){
