@@ -10,6 +10,10 @@ function draw(){
      key.style.cssText='left:'+x/13.64+'%;top:'+y/5.64+'%;width:'+(w-5)/13.64+'%;height:13.33%';
      const cap=document.createElement('span');cap.textContent=label;
      key.append(cap);board.append(key);x+=w;
+     if(label==='F'||label==='J')key.classList.add('homekey');
+     if(label.includes('Tab'))key.classList.add('tabkey');
+     if(['↑','↓','←','→'].includes(label))key.classList.add('arrow');
+     if(label.length===1&&/[A-Z]/.test(label))key.classList.add('letter');
    }
  }
  const m=(label,w=80)=>[label,w,'mod'];
@@ -17,7 +21,7 @@ function draw(){
  for(let i=0;i<3;i++)row(130+i*337,29,Array.from({length:4},(_,j)=>['F'+(1+4*i+j),80,i===1?'mod':'']));
  row(1142,29,[m('Delete')]);
  row(29,127,['~\n`','!\n1','@\n2','#\n3','$\n4','%\n5','^\n6','&\n7','*\n8','(\n9',')\n0','_\n-','+\n=',m('← Backspace',150)]);
- row(29,207,[m('Tab ⇥',120),...'QWERTYUIOP','{\n[','}\n]',['|\n\\',110]]);
+ row(29,207,[m('⇤\nTab\n⇥',120),...'QWERTYUIOP','{\n[','}\n]',['|\n\\',110]]);
  row(29,287,[m('Caps Lock',140),...'ASDFGHJKL',':\n;','"\n\'',['↵ Enter',170,'accent']]);
  row(29,367,[m('⇧ Shift',180),...'ZXCVBNM','<\n,','>\n.','?\n/',m('⇧ Shift',130)]);
  row(29,447,[m('Ctrl',100),m('Win',100),m('Alt',100),['',495,'accent'],m('Alt'),m('Fn'),m('Ctrl')]);
@@ -26,6 +30,16 @@ function draw(){
  board.insertAdjacentHTML('beforeend','<div class="dial"></div><div class="led">•\nC\n\n•\nW\n\n•\nB</div><div class="screen" id="lcd"></div>');
 }
 draw();
+// Original de 1600 × 1600. Encuadre de la carcasa en (122,515)–(1486,1080).
+const photo=new Image();
+photo.alt='Ajazz AK820 Pro con teclas crema, gris y amarillo';
+photo.onload=()=>{
+ const board=$('board');
+ const lcd=$('lcd');
+ board.replaceChildren(photo,lcd);
+ board.classList.add('photo');
+};
+if ($('board').dataset.photo) photo.src=$('board').dataset.photo;
 function tick(){
  const now=new Date(),time=now.toTimeString().slice(0,8);
  $('hm').textContent=time.slice(0,5);$('ss').textContent=time.slice(5);
@@ -48,7 +62,7 @@ function render(){
  $('connect').disabled=!hid||busy;
  $('connect').querySelector('span').textContent=device?'Desconectar':'Conectar teclado';
  $('connect').classList.toggle('secondary',!!device);
- $('connect').style.width='auto';
+
  $('status').textContent=device?'Conectado':'Desconectado';
  $('status').classList.toggle('on',!!device);
  $('product').textContent=device?.productName||'Sin conectar';
