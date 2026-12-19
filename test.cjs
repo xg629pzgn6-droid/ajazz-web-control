@@ -34,3 +34,11 @@ test('Las métricas solo se cargan en Vercel, sin acceso al dispositivo',()=>{
  assert.deepEqual(run('file:///index.html'),[]);
  assert.deepEqual(run('https://ajazz-ak820pro.vercel.app'),['/_vercel/insights/script.js','/_vercel/speed-insights/script.js']);
 });
+const {resolveLanguage,translations}=require('./i18n.js');
+test('Idiomas regionales, prioridad, elección manual y alternativa',()=>{
+ for(const [prefs,result] of [[['fr-CA','es'],'fr'],[['es-MX'],'es'],[['de','en-UK'],'en'],[['ja','fr-FR'],'fr'],[['ru'],'en'],[[],'en']]){
+ assert.equal(resolveLanguage('auto',prefs),result);
+ assert.equal(resolveLanguage('es',prefs),'es');
+ }
+ for(const values of translations.values())assert.ok(values.length===3&&values.every(Boolean));
+});

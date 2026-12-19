@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AK820 Pro · Ajazz Web Control</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="hid.js"></script><script defer src="keyboard.js"></script><script defer src="app.js"></script><script>
+<script defer src="hid.js"></script><script defer src="keyboard.js"></script><script defer src="i18n.js"></script><script defer src="app.js"></script><script>
 if (location.protocol === 'https:' && location.hostname.endsWith('.vercel.app')) {
   for (const [key, path] of [['va', 'insights'], ['si', 'speed-insights']]) {
     const queue = key + 'q';
@@ -24,7 +24,7 @@ if (location.protocol === 'https:' && location.hostname.endsWith('.vercel.app'))
 <symbol id="activity" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></symbol>
 <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4.6 9A8 8 0 0 1 20 11M4 13a8 8 0 0 0 15.4 2"/></symbol>
 </svg>
-<header><nav><strong><svg viewBox="0 0 40 30" class="brand"><path d="M0 28 16 2h8L8 28zm12 0L26 5l14 23H21l4-7h3l-2-4-7 11z"/></svg>AJAZZ</strong><span>Web Control</span><button class="plain" id="guide"><svg><use href="#help"/></svg>Ayuda</button></nav></header>
+<header><nav><strong><svg viewBox="0 0 40 30" class="brand"><path d="M0 28 16 2h8L8 28zm12 0L26 5l14 23H21l4-7h3l-2-4-7 11z"/></svg>AJAZZ</strong><span>Web Control</span><select id="language" aria-label="Idioma"><option value="auto">Automático</option><option lang="es" value="es">Español</option><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option></select><button class="plain" id="guide"><svg><use href="#help"/></svg>Ayuda</button></nav></header>
 <main>
 <section class="intro"><h1>AK820 Pro</h1><span id="status" role="status">Desconectado</span><button id="connect"><svg><use href="#usb"/></svg><span>Conectar teclado</span></button></section>
 <p id="notice" role="status" hidden></p>

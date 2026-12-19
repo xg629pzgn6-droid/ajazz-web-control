@@ -11,8 +11,10 @@ Configurador local para el reloj del AK820 Pro USB 0C45:800A, interfaz FF68, uso
 
 Solo se envía el comando de reloj 0x34. La respuesta debe empezar por 55 34 e incluir la misma fecha y hora. La ilustración es una referencia visual. No hay controles de RGB, macros o reasignación. Los datos del teclado permanecen en el navegador. En Vercel se miden visitas y rendimiento con Web Analytics y Speed Insights. No se incluyen eventos personalizados ni datos USB.
 
-Para ejecutar las pruebas usa `node --test test.cjs`. Para publicar en un alojamiento estático con HTTPS copia index.html, style.css, app.js, keyboard.js e hid.js en la misma carpeta.
+Para ejecutar las pruebas usa `node --test test.cjs`. Para publicar en un alojamiento estático con HTTPS copia index.html, style.css, app.js, keyboard.js, i18n.js e hid.js en la misma carpeta.
 
 [Protocolo de referencia](https://github.com/wsclx/ak820pro-modder/blob/main/docs/PROTOCOL.md)
 
 Creado por [Ander](https://anderfdez.vercel.app).
+
+La interfaz detecta español, inglés y francés en el orden de preferencias del navegador. La elección manual se guarda localmente. El modo automático usa inglés si no hay coincidencias.

@@ -1,33 +1,42 @@
 'use strict';
 const $=id=>document.getElementById(id);
+prepareLanguage();
 drawKeyboard($('board'));
 function tick(){
  const now=new Date(),time=now.toTimeString().slice(0,8);
  $('hm').textContent=time.slice(0,5);$('ss').textContent=time.slice(5);
  $('lcd').textContent=time;
- $('lcdDate').textContent=(now.getMonth()+1)+'/'+now.getDate();
- $('date').textContent=now.toLocaleDateString('es-ES',{dateStyle:'full'});
+ $('lcdDate').textContent=now.toLocaleDateString(language,{day:'2-digit',month:'2-digit'});
+ $('date').textContent=now.toLocaleDateString(language,{dateStyle:'full'});
  $('zone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 tick();setInterval(tick,1000);
 const hid=navigator.hid;
 let device=null,controller,busy=false,paused=false;
-function log(message){
+let currentNotice='';
+const entries=[];
+function drawLog(){
  const out=$('output');
- out.textContent=(out.textContent+new Date().toTimeString().slice(0,8)+'  '+message+'\n').split('\n').slice(-80).join('\n');
+ out.textContent=entries.map(([time,msg])=>time+'  '+t(msg)).join('\n');
  out.scrollTop=out.scrollHeight;
 }
+function log(message){
+ entries.push([new Date().toTimeString().slice(0,8),message]);
+ if(entries.length>80)entries.shift();
+ drawLog();
+}
 function notice(msg=''){
- $('notice').hidden=!msg;$('notice').textContent=msg;if(msg)log(msg);
+ $('notice').hidden=!msg;currentNotice=msg;$('notice').textContent=t(msg);if(msg)log(msg);
 }
 function render(){
+ $('support').textContent=t(hid?'Disponible':'No disponible');
  $('connect').disabled=!hid||busy;
- $('connect').querySelector('span').textContent=device?'Desconectar':'Conectar teclado';
+ $('connect').querySelector('span').textContent=t(device?'Desconectar':'Conectar teclado');
  $('connect').classList.toggle('secondary',!!device);
 
- $('status').textContent=device?'Conectado':'Desconectado';
+ $('status').textContent=t(device?'Conectado':'Desconectado');
  $('status').classList.toggle('on',!!device);
- $('product').textContent=device?.productName||'Sin conectar';
+ $('product').textContent=device?.productName||t('Sin conectar');
  $('sync').disabled=!device||busy;
 }
 async function run(action){
@@ -68,7 +77,7 @@ async function reconnect(){
   else if(devices.length>1)notice('Selecciona manualmente un teclado.');
  });
 }
-$('support').textContent=hid?'Disponible':'No disponible';
+
 $('support').classList.toggle('on',!!hid);
 $('auto').disabled=!hid;
 try{$('auto').checked=!!hid&&localStorage.getItem('ak820.auto')==='1'}catch{}
@@ -86,10 +95,10 @@ if(hid){
 render();
 function show(history){
  $('instructions').hidden=history;$('history').hidden=!history;
- $('copy').textContent='Copiar registro';$('dialog').showModal();
+ $('copy').textContent=t('Copiar registro');$('dialog').showModal();
 }
 $('guide').onclick=()=>show(false);$('logs').onclick=()=>show(true);
 $('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText($('output').textContent);$('copy').textContent='Copiado'}
- catch{window.getSelection().selectAllChildren($('output'));$('copy').textContent='Usa ⌘C o Ctrl+C'}
+ try{await navigator.clipboard.writeText($('output').textContent);$('copy').textContent=t('Copiado')}
+ catch{window.getSelection().selectAllChildren($('output'));$('copy').textContent=t('Usa ⌘C o Ctrl+C')}
 };

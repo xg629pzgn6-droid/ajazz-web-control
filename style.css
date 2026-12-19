@@ -53,3 +53,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;ba
 footer{flex-wrap:wrap;gap:10px}footer a{color:var(--yellow);font-weight:600;text-underline-offset:3px}
 #connect.secondary{width:auto}
 @media(max-width:740px){#connect.secondary{width:100%}}
+#language{margin-left:auto;background:#242526;border:1px solid #444543;color:#eeeee9;font:inherit;font-size:14px;border-radius:8px;padding:8px 10px;cursor:pointer}
+#guide{margin-left:3px}
+@media(max-width:540px){nav>span{display:none}#language{font-size:12px;padding:7px 3px}nav{gap:7px}#guide{gap:4px}#status{padding:6px 8px}.intro{gap:8px}label{font-size:12px}input{flex-shrink:0}}
+@media(max-width:365px){#guide svg{display:none}.brand{width:24px}}
