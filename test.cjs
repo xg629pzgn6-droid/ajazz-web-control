@@ -18,3 +18,9 @@ test('Respuesta y desconexión',async()=>{
  d.sendReport=async()=>ac.abort();
  await assert.rejects(sync(d,()=>{},ac.signal),/desconectado/);
 });
+test('Teclado vectorial sin fotos con reloj y fecha',()=>{
+ const board={}; require('./keyboard.js')(board);
+ assert.match(board.innerHTML,/id="lcd"/);
+ assert.match(board.innerHTML,/id="lcdDate"/);
+ assert.doesNotMatch(board.innerHTML,/<image|<img|\.webp|\.jpg/);
+});

@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AK820 Pro · Ajazz Web Control</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="hid.js"></script><script defer src="app.js"></script></head>
+<script defer src="hid.js"></script><script defer src="keyboard.js"></script><script defer src="app.js"></script></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="usb" viewBox="0 0 24 24"><path d="M12 19V3m-3 3 3-3 3 3M5 10v3l7 4m0-4 7-4V6"/><circle cx="12" cy="20" r="2"/><circle cx="5" cy="9" r="1.5"/><path d="M18 5h2v2h-2z"/></symbol>
@@ -15,7 +15,7 @@
 <main>
 <section class="intro"><h1>AK820 Pro</h1><span id="status" role="status">Desconectado</span><button id="connect"><svg><use href="#usb"/></svg><span>Conectar teclado</span></button></section>
 <p id="notice" role="status" hidden></p>
-<section class="showcase" aria-label="Ilustración del teclado Ajazz AK820 Pro"><div id="board" data-photo="teclado.webp" aria-hidden="true"></div></section>
+<section class="showcase" aria-label="Ilustración del teclado Ajazz AK820 Pro"><div id="board" aria-hidden="true"></div></section>
 <div class="cards">
 <section class="panel"><h2><svg><use href="#clock"/></svg>Reloj del teclado</h2>
 <div class="time"><span id="hm"></span><span id="ss"></span></div>
